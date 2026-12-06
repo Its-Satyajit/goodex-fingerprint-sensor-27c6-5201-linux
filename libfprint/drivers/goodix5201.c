@@ -92,8 +92,8 @@
 #define GDX_FINGER_OFF 25.0
 
 /* Band-pass "ridge energy" of a single frame (see gdx_ridge_energy()):
-* an empty sensor measures ~15, a finger 69-99. Used to make sure the
-* background really is an empty sensor, and that a touch has ridges. */
+ * an empty sensor measures ~15, a finger 69-99. Used to make sure the
+ * background really is an empty sensor, and that a touch has ridges. */
 #define GDX_RIDGE_CROP 4
 #define GDX_RIDGE_EMPTY 25.0
 #define GDX_RIDGE_FINGER 40.0
