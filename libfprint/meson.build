@@ -130,6 +130,8 @@ driver_sources = {
         'drivers/synaptics/synaptics.c',
         'drivers/synaptics/bmkt_message.c',
     ),
+    'goodix5201' : files('drivers/goodix5201.c'),
+    'goodix5301' : files('drivers/goodix5301.c'),
     'goodixmoc' : files(
         'drivers/goodixmoc/goodix.c',
         'drivers/goodixmoc/goodix_proto.c',

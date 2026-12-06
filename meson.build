@@ -141,6 +141,8 @@ drivers_info = {
     'upektc': {},
     'upeksonly': {},
     'upekts': {},
+    'goodix5201': {},
+    'goodix5301': {},
     'goodixmoc': {},
     'nb1010': {},
     'fpcmoc': {},
