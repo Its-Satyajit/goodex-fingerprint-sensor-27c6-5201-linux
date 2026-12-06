@@ -378,6 +378,14 @@ foreach test_name: unit_tests
     )
 endforeach
 
+if install_udev_rules
+    test('udev-rules',
+         find_program('test-generated-udev-rules.sh'),
+         args: [meson.project_build_root() / 'libfprint' / 'fprint-list-udev-rules'],
+         suite: ['data', 'no-valgrind'],
+    )
+endif
+
 # Run udev rule generator with fatal warnings
 hwdb_envs = envs
 hwdb_envs.set('UDEV_HWDB', udev_hwdb.full_path())

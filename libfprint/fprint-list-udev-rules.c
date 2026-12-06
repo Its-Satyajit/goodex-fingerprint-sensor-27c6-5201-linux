@@ -27,13 +27,42 @@
 GHashTable *printed = NULL;
 
 static void
-print_driver (const FpDeviceClass *cls)
+print_usb_driver (const FpDeviceClass *cls)
 {
   const FpIdEntry *entry;
   gint num_printed = 0;
 
-  if (cls->type != FP_DEVICE_TYPE_UDEV)
-    return;
+  for (entry = cls->id_table; entry->pid != 0 || entry->vid != 0; entry++)
+    {
+      g_autofree gchar *key = NULL;
+
+      key = g_strdup_printf ("usb:%04x:%04x", entry->vid, entry->pid);
+      if (g_hash_table_lookup (printed, key) != NULL)
+        continue;
+
+      g_hash_table_insert (printed, g_strdup (key), GINT_TO_POINTER (1));
+
+      if (num_printed == 0)
+        g_print ("# %s\n", cls->full_name);
+
+      /* Grant access to the logged-in user without making the node world-writable. */
+      g_print ("ACTION==\"add|change\", SUBSYSTEM==\"usb\", ATTRS{idVendor}==\"%04x\", ATTRS{idProduct}==\"%04x\", TAG+=\"uaccess\"\n",
+               entry->vid, entry->pid);
+      /* The sensor uses CDC ACM; do not let ModemManager grab its serial nodes. */
+      g_print ("ACTION==\"add|change\", SUBSYSTEM==\"tty\", ATTRS{idVendor}==\"%04x\", ATTRS{idProduct}==\"%04x\", ENV{ID_MM_DEVICE_IGNORE}=\"1\"\n",
+               entry->vid, entry->pid);
+      num_printed++;
+    }
+
+  if (num_printed > 0)
+    g_print ("\n");
+}
+
+static void
+print_udev_driver (const FpDeviceClass *cls)
+{
+  const FpIdEntry *entry;
+  gint num_printed = 0;
 
   for (entry = cls->id_table; entry->udev_types != 0; entry++)
     {
@@ -58,6 +87,15 @@ print_driver (const FpDeviceClass *cls)
     g_print ("\n");
 }
 
+static void
+print_driver (const FpDeviceClass *cls)
+{
+  if (cls->type == FP_DEVICE_TYPE_USB)
+    print_usb_driver (cls);
+  else if (cls->type == FP_DEVICE_TYPE_UDEV)
+    print_udev_driver (cls);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -76,7 +114,7 @@ main (int argc, char **argv)
       GType driver = g_array_index (drivers, GType, i);
       FpDeviceClass *cls = FP_DEVICE_CLASS (g_type_class_ref (driver));
 
-      if (cls->type != FP_DEVICE_TYPE_UDEV)
+      if (cls->type != FP_DEVICE_TYPE_UDEV && cls->type != FP_DEVICE_TYPE_USB)
         {
           g_type_class_unref (cls);
           continue;
