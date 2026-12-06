@@ -4,7 +4,8 @@
  * Copyright (C) 2026 Jodi U. H.
  *
  * Match-on-host press sensor (108x88 pixels, 12 bit) behind an HT32 USB
- * bridge MCU running non-TLS firmware (name contains "_HT_APP_").
+ * bridge MCU; driver matches "_HT_APP_" firmware. TLS/SEC status is not
+ * verified here. Found e.g. in the ASUS ZenBook S UX391UA.
  *
  * Protocol summary (see the protocol specification for details):
  *  - Goodix "wrapless" messages over the bulk endpoints of the CDC data
@@ -54,8 +55,7 @@
 #define GDX_DRAIN_TIMEOUT 50
 #define GDX_DRAIN_MAX 64
 
-/* Only non-TLS firmware is supported: the name contains "_HT_APP_". The
- * prefix can change once sensor configuration is uploaded. */
+/* Match "_HT_APP_" firmware; TLS/SEC status not verified by this driver. */
 #define GDX_FIRMWARE_MATCH "_HT_APP_"
 
 #define GDX_ACK_TIMEOUT 1000

@@ -4,9 +4,11 @@
  * Copyright (C) 2026 Jodi U. H.
  *
  * Match-on-host press sensor (108x88 pixels, 12 bit) behind an HT32 USB
- * bridge MCU running non-TLS firmware (name contains "_HT_APP_"). On the
- * observed 27c6:5301 hardware the version is GF5288_HT_APP_10035 before
- * configuration and GF3208_HT_APP_10035 after configuration.
+ * bridge MCU; driver matches "_HT_APP_" firmware. On observed 27c6:5301
+ * hardware (Device.txt) the version is GF5288_HT_APP_10035 before
+ * configuration and GF3208_HT_APP_10035 after configuration. Observed order
+ * is not evidence that configuration causes the change; TLS/SEC status is not
+ * verified here. Found e.g. in the ASUS ZenBook S UX391UA.
  *
  * Protocol summary (see the protocol specification for details):
  *  - Goodix "wrapless" messages over the bulk endpoints of the CDC data
@@ -56,8 +58,9 @@
 #define GDX_DRAIN_TIMEOUT 50
 #define GDX_DRAIN_MAX 64
 
-/* Only non-TLS firmware is supported: the name contains "_HT_APP_". The
- * observed GF5288/GF3208 prefix changes once sensor configuration is uploaded. */
+/* Match "_HT_APP_" firmware. Observed on 27c6:5301 (Device.txt):
+ * GF5288_HT_APP_10035 before configuration, GF3208_HT_APP_10035 after;
+ * causal mechanism unknown. TLS/SEC status not verified by this driver. */
 #define GDX_FIRMWARE_MATCH "_HT_APP_"
 
 #define GDX_ACK_TIMEOUT 1000
